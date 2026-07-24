@@ -9,6 +9,7 @@ SetCompressor /SOLID lzma
 !define APP_PUBLISHER "Cursor Labs"
 !define APP_DIR "Auto Tune LIVE"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
+!define BUILD_RELEASE_DIR "../../build-win-juce7/AutoTuneLive_artefacts/Release"
 
 Name "${APP_NAME}"
 OutFile "Auto-Tune-LIVE-Setup.exe"
@@ -31,9 +32,9 @@ RequestExecutionLevel admin
 Section "Install"
   SetOutPath "$INSTDIR"
 
-  File "build-win-juce7\AutoTuneLive_artefacts\Release\Auto Tune LIVE.exe"
-  File "build-win-juce7\AutoTuneLive_artefacts\Release\libgcc_s_seh-1.dll"
-  File "build-win-juce7\AutoTuneLive_artefacts\Release\libstdc++-6.dll"
+  File "${BUILD_RELEASE_DIR}/Auto Tune LIVE.exe"
+  File "${BUILD_RELEASE_DIR}/libgcc_s_seh-1.dll"
+  File "${BUILD_RELEASE_DIR}/libstdc++-6.dll"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 

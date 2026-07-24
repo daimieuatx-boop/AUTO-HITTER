@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 APP_DIR="$ROOT_DIR/build-win-juce7/AutoTuneLive_artefacts/Release"
 NSI_FILE="$ROOT_DIR/packaging/windows/AutoTuneLiveInstaller.nsi"
 OUTPUT_SETUP="$ROOT_DIR/Auto-Tune-LIVE-Setup.exe"
+PACKAGING_OUTPUT="$ROOT_DIR/packaging/windows/Auto-Tune-LIVE-Setup.exe"
 
 required_files=(
   "$APP_DIR/Auto Tune LIVE.exe"
@@ -23,6 +24,10 @@ done
 pushd "$ROOT_DIR" >/dev/null
 makensis -V3 "$NSI_FILE"
 popd >/dev/null
+
+if [[ -f "$PACKAGING_OUTPUT" ]]; then
+  mv -f "$PACKAGING_OUTPUT" "$OUTPUT_SETUP"
+fi
 
 if [[ -f "$OUTPUT_SETUP" ]]; then
   echo "Created installer: $OUTPUT_SETUP"
