@@ -18,7 +18,7 @@ Auto Tune LIVE là ứng dụng standalone cho Windows theo triết lý:
 ## Stack kỹ thuật
 
 - C++20
-- JUCE 8 (FetchContent qua CMake)
+- JUCE 7 (FetchContent qua CMake)
 - JUCE DSP modules
 - CMake (Visual Studio 2022 compatible)
 
@@ -27,6 +27,20 @@ Auto Tune LIVE là ứng dụng standalone cho Windows theo triết lý:
 ```bash
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
+```
+
+## Tạo installer 1 file `.exe` (NSIS)
+
+Sau khi đã có bản build chạy được:
+
+```bash
+./packaging/windows/build-installer.sh
+```
+
+Installer sẽ được tạo tại:
+
+```text
+Auto-Tune-LIVE-Setup.exe
 ```
 
 ## UI triết lý tối giản
