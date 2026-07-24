@@ -7,7 +7,8 @@ namespace
 juce::StringArray collectDevices(bool wantsInput)
 {
     juce::OwnedArray<juce::AudioIODeviceType> types;
-    juce::AudioDeviceManager::createAudioDeviceTypes(types);
+    juce::AudioDeviceManager tempManager;
+    tempManager.createAudioDeviceTypes(types);
 
     juce::StringArray names;
     for (auto* type : types)

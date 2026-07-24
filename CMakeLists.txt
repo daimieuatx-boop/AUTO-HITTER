@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(AutoTuneLive
     VERSION 0.1.0
     DESCRIPTION "One-click Auto Tune LIVE app for Windows"
-    LANGUAGES CXX)
+    LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,7 +14,7 @@ include(FetchContent)
 FetchContent_Declare(
     juce
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG 8.0.2
+    GIT_TAG 7.0.12
 )
 
 FetchContent_MakeAvailable(juce)
@@ -22,6 +22,7 @@ FetchContent_MakeAvailable(juce)
 juce_add_gui_app(AutoTuneLive
     PRODUCT_NAME "Auto Tune LIVE"
     COMPANY_NAME "Cursor Labs"
+    BUNDLE_ID "com.cursorlabs.autotunelive"
 )
 
 target_sources(AutoTuneLive
@@ -70,4 +71,9 @@ target_link_libraries(AutoTuneLive
 )
 
 juce_generate_juce_header(AutoTuneLive)
+
+if (MINGW)
+    # Work around MinGW/JUCE transitive include issue for memset symbols.
+    target_compile_options(AutoTuneLive PRIVATE -include cstring)
+endif()
 

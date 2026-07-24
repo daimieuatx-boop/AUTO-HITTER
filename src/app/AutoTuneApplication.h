@@ -1,9 +1,8 @@
 #pragma once
 
+#include "../ui/MainWindow.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <memory>
-
-class MainWindow;
 
 class AutoTuneApplication final : public juce::JUCEApplication
 {
