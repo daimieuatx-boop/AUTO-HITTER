@@ -244,9 +244,11 @@ void MainComponent::timerCallback()
     keyValue.setText(engine.getDetectedKeyLabel(), juce::dontSendNotification);
 
     const auto bpmText = snapshot.detectedBpm > 0.0f ? juce::String(snapshot.detectedBpm, 1) : " -- ";
+    const auto pitchText = snapshot.detectedPitchHz > 0.0f ? juce::String(snapshot.detectedPitchHz, 1) + " Hz" : " -- ";
     statusLabel.setText("Profile: " + profileToText(snapshot.profile)
                         + " | Section: " + sectionToText(snapshot.section)
-                        + " | BPM: " + bpmText,
+                        + " | BPM: " + bpmText
+                        + " | Pitch: " + pitchText,
                         juce::dontSendNotification);
 }
 

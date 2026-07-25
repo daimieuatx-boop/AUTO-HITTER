@@ -41,5 +41,12 @@ private:
     float lastRms = 0.0f;
     float lastStablePitchHz = 0.0f;
     int blocksWithoutPitch = 0;
+
+    std::vector<float> analysisRingBuffer;
+    std::vector<float> analysisScratchBuffer;
+    int analysisWindowSamples = 1024;
+    int analysisWriteIndex = 0;
+    int analysisFillCount = 0;
+    int pitchDetectBlockCountdown = 0;
 };
 

@@ -31,6 +31,13 @@ void AutoTuneProcessor::prepare(double sampleRate, int maxBlockSize)
     lastRms = 0.0f;
     lastStablePitchHz = 0.0f;
     blocksWithoutPitch = 0;
+
+    analysisWindowSamples = std::clamp(maxBlockSize * 16, 1024, 4096);
+    analysisRingBuffer.assign(static_cast<size_t>(analysisWindowSamples), 0.0f);
+    analysisScratchBuffer.assign(static_cast<size_t>(analysisWindowSamples), 0.0f);
+    analysisWriteIndex = 0;
+    analysisFillCount = 0;
+    pitchDetectBlockCountdown = 0;
 }
 
 void AutoTuneProcessor::reset()
@@ -45,6 +52,11 @@ void AutoTuneProcessor::reset()
     lastRms = 0.0f;
     lastStablePitchHz = 0.0f;
     blocksWithoutPitch = 0;
+    std::fill(analysisRingBuffer.begin(), analysisRingBuffer.end(), 0.0f);
+    std::fill(analysisScratchBuffer.begin(), analysisScratchBuffer.end(), 0.0f);
+    analysisWriteIndex = 0;
+    analysisFillCount = 0;
+    pitchDetectBlockCountdown = 0;
 }
 
 AnalysisSnapshot AutoTuneProcessor::process(juce::AudioBuffer<float>& monoBuffer, const EngineParameters& params)
@@ -66,18 +78,40 @@ AnalysisSnapshot AutoTuneProcessor::process(juce::AudioBuffer<float>& monoBuffer
     const float rms = std::sqrt(energy / std::max(1, numSamples));
     const float zcr = zeroCross / std::max(1, numSamples);
 
-    bool hasFreshPitch = false;
-    if (const auto pitch = pitchDetector.detectPitchHz(mono, numSamples))
+    for (int i = 0; i < numSamples; ++i)
     {
-        const float p = *pitch;
-        if (p > 65.0f && p < 1100.0f)
+        analysisRingBuffer[static_cast<size_t>(analysisWriteIndex)] = mono[i];
+        analysisWriteIndex = (analysisWriteIndex + 1) % analysisWindowSamples;
+        analysisFillCount = std::min(analysisFillCount + 1, analysisWindowSamples);
+    }
+
+    bool hasFreshPitch = false;
+    if (analysisFillCount >= analysisWindowSamples)
+    {
+        if (--pitchDetectBlockCountdown <= 0)
         {
-            snapshot.detectedPitchHz = p;
-            lastStablePitchHz = p;
-            blocksWithoutPitch = 0;
-            hasFreshPitch = true;
-            keyDetector.pushPitch(p);
-            snapshot = keyDetector.estimateKey(snapshot);
+            const int oldestIndex = analysisWriteIndex;
+            for (int i = 0; i < analysisWindowSamples; ++i)
+            {
+                const int idx = (oldestIndex + i) % analysisWindowSamples;
+                analysisScratchBuffer[static_cast<size_t>(i)] = analysisRingBuffer[static_cast<size_t>(idx)];
+            }
+
+            if (const auto pitch = pitchDetector.detectPitchHz(analysisScratchBuffer.data(), analysisWindowSamples))
+            {
+                const float p = *pitch;
+                if (p > 65.0f && p < 1100.0f)
+                {
+                    snapshot.detectedPitchHz = p;
+                    lastStablePitchHz = p;
+                    blocksWithoutPitch = 0;
+                    hasFreshPitch = true;
+                    keyDetector.pushPitch(p);
+                    snapshot = keyDetector.estimateKey(snapshot);
+                }
+            }
+
+            pitchDetectBlockCountdown = 2;
         }
     }
 
