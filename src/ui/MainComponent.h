@@ -31,6 +31,7 @@ private:
 
     juce::Label keyTitle;
     juce::Label keyValue;
+    juce::Label creatorLabel;
 
     juce::TextButton startButton;
 

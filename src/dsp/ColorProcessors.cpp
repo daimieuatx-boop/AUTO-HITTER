@@ -13,18 +13,18 @@ float clamp01(const float x)
 
 void WarmProcessor::prepare(const juce::dsp::ProcessSpec& spec)
 {
-    lowShelf.state = juce::dsp::IIR::Coefficients<float>::makeLowShelf(spec.sampleRate, 180.0, 0.707, juce::Decibels::decibelsToGain(2.0f));
+    lowShelf.state = juce::dsp::IIR::Coefficients<float>::makeLowShelf(spec.sampleRate, 220.0, 0.707, juce::Decibels::decibelsToGain(4.0f));
     lowShelf.prepare(spec);
 
-    compressor.setThreshold(-16.0f);
-    compressor.setRatio(3.0f);
-    compressor.setAttack(6.0f);
-    compressor.setRelease(80.0f);
+    compressor.setThreshold(-20.0f);
+    compressor.setRatio(4.0f);
+    compressor.setAttack(3.5f);
+    compressor.setRelease(95.0f);
     compressor.prepare(spec);
 
     saturator.functionToUse = [](const float x)
     {
-        return std::tanh(x * 1.6f);
+        return std::tanh(x * 2.05f);
     };
     saturator.prepare(spec);
     wetBuffer.setSize(static_cast<int>(spec.numChannels), static_cast<int>(spec.maximumBlockSize), false, true, true);
@@ -141,7 +141,8 @@ void DelayProcessor::process(juce::AudioBuffer<float>& buffer, float amount01, f
     const float beatSamples = static_cast<float>((60.0 / bpm) * sampleRate);
     const float leftTime = beatSamples * 0.25f;
     const float rightTime = beatSamples * 0.375f;
-    const float feedback = 0.24f + amount * 0.46f;
+    const float feedback = 0.18f + amount * 0.63f;
+    const float wetGain = 0.10f + amount * 0.75f;
 
     auto* left = buffer.getWritePointer(0);
     auto* right = buffer.getWritePointer(1);
@@ -154,8 +155,8 @@ void DelayProcessor::process(juce::AudioBuffer<float>& buffer, float amount01, f
         feedbackStateL = leftDelay.popSample(0, leftTime);
         feedbackStateR = rightDelay.popSample(0, rightTime);
 
-        left[i] += feedbackStateL * amount * 0.5f;
-        right[i] += feedbackStateR * amount * 0.5f;
+        left[i] += feedbackStateL * wetGain;
+        right[i] += feedbackStateR * wetGain;
     }
 }
 

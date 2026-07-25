@@ -43,6 +43,12 @@ MainComponent::MainComponent()
     keyValue.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(keyValue);
 
+    creatorLabel.setText("Tool do LANG VIET HOANG tạo", juce::dontSendNotification);
+    creatorLabel.setJustificationType(juce::Justification::centred);
+    creatorLabel.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.72f));
+    creatorLabel.setFont(juce::Font(12.0f, juce::Font::plain));
+    addAndMakeVisible(creatorLabel);
+
     startButton.setButtonText("START");
     startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(0, 142, 255));
     startButton.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
@@ -76,7 +82,7 @@ MainComponent::MainComponent()
     tuneLabel.setText("Tune Strength", juce::dontSendNotification);
     tuneLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(tuneLabel);
-    styleKnob(tuneSlider, 0.0, 100.0, 92.0);
+    styleKnob(tuneSlider, 0.0, 100.0, 96.0);
     addAndMakeVisible(tuneSlider);
 
     warmToggle.setButtonText("Warm");
@@ -99,13 +105,13 @@ MainComponent::MainComponent()
     reverbLabel.setText("Reverb", juce::dontSendNotification);
     reverbLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(reverbLabel);
-    styleKnob(reverbSlider, 0.0, 100.0, 26.0);
+    styleKnob(reverbSlider, 0.0, 100.0, 36.0);
     addAndMakeVisible(reverbSlider);
 
     delayLabel.setText("Delay", juce::dontSendNotification);
     delayLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(delayLabel);
-    styleKnob(delaySlider, 0.0, 100.0, 20.0);
+    styleKnob(delaySlider, 0.0, 100.0, 28.0);
     addAndMakeVisible(delaySlider);
 
     monitorToggle.setButtonText("Monitor");
@@ -192,7 +198,8 @@ void MainComponent::resized()
 
     keyTitle.setBounds(area.removeFromTop(rowHeight));
     keyValue.setBounds(area.removeFromTop(42));
-    area.removeFromTop(12);
+    creatorLabel.setBounds(area.removeFromTop(20));
+    area.removeFromTop(8);
 
     startButton.setBounds(area.removeFromTop(56));
     area.removeFromTop(12);
@@ -229,7 +236,7 @@ void MainComponent::resized()
     masterVolumeSlider.setBounds(area.removeFromTop(32));
     area.removeFromTop(8);
 
-    statusLabel.setBounds(area.removeFromTop(44));
+    statusLabel.setBounds(area.removeFromTop(52));
 }
 
 void MainComponent::timerCallback()

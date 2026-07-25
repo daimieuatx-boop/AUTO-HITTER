@@ -65,9 +65,10 @@ Không hiển thị tham số kỹ thuật phức tạp như retune speed, human
 Dựa trên các nguồn công khai về việc dùng auto-tune khi livestream và thói quen setup live vocal phổ biến:
 
 - Tune strength mặc định cao (92)
+- Tune strength mặc định cao (96)
 - Pitch correction bám nốt nhanh hơn ở hook/điệp khúc
 - Warm/Air bật sẵn ở mức vừa để vocal dày và sáng
-- Reverb/Delay tự bias theo profile (rap/pop/ballad/hyperpop/edm) và BPM/section
+- Reverb/Delay dùng thang điều khiển perceptual để người dùng kéo dễ hơn, vẫn có adaptive profile nhẹ ở vùng giữa
 
 Các tham số kỹ thuật chi tiết vẫn bị ẩn khỏi UI; engine tự xử lý realtime.
 

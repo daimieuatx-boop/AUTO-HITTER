@@ -138,21 +138,22 @@ AnalysisSnapshot AutoTuneProcessor::process(juce::AudioBuffer<float>& monoBuffer
     float styleTuneBias = 0.0f;
     switch (snapshot.profile)
     {
-        case GenreProfile::rapTrap: styleTuneBias = 8.0f; break;
-        case GenreProfile::hyperpop: styleTuneBias = 12.0f; break;
-        case GenreProfile::edm: styleTuneBias = 10.0f; break;
-        case GenreProfile::ballad: styleTuneBias = 2.0f; break;
-        case GenreProfile::pop: styleTuneBias = 5.0f; break;
-        case GenreProfile::unknown: styleTuneBias = 3.0f; break;
+        case GenreProfile::rapTrap: styleTuneBias = 11.0f; break;
+        case GenreProfile::hyperpop: styleTuneBias = 15.0f; break;
+        case GenreProfile::edm: styleTuneBias = 13.0f; break;
+        case GenreProfile::ballad: styleTuneBias = 5.0f; break;
+        case GenreProfile::pop: styleTuneBias = 8.0f; break;
+        case GenreProfile::unknown: styleTuneBias = 7.0f; break;
     }
 
     const float userStrength = clamp01(params.tuneStrength.load() / 100.0f);
-    const float shapedStrength = std::pow(userStrength, 0.58f);
+    const float shapedStrength = std::pow(userStrength, 0.45f);
     const float effectiveStrength = clamp01(shapedStrength + (styleTuneBias / 100.0f));
     const float semitoneDelta = quantizeSemitoneDelta(snapshot.detectedPitchHz, snapshot.keyRoot, snapshot.keyMinor);
-    float targetShift = semitoneDelta * effectiveStrength;
+    const float punch = 1.08f + 0.24f * effectiveStrength;
+    float targetShift = juce::jlimit(-1.4f, 1.4f, semitoneDelta * effectiveStrength * punch);
 
-    float correctionSpeed = 0.2f + effectiveStrength * 0.68f;
+    float correctionSpeed = 0.36f + effectiveStrength * 0.58f;
     if (snapshot.section == VocalSection::hook)
     {
         correctionSpeed += 0.06f;
@@ -169,11 +170,11 @@ AnalysisSnapshot AutoTuneProcessor::process(juce::AudioBuffer<float>& monoBuffer
     }
     if (rms < 0.012f)
     {
-        targetShift *= 0.55f;
-        correctionSpeed *= 0.6f;
+        targetShift *= 0.82f;
+        correctionSpeed *= 0.85f;
     }
 
-    correctionSpeed = juce::jlimit(0.12f, 0.94f, correctionSpeed);
+    correctionSpeed = juce::jlimit(0.2f, 0.97f, correctionSpeed);
     smoothedShiftSemitone = juce::jmap(correctionSpeed, smoothedShiftSemitone, targetShift);
 
     const float ratio = std::pow(2.0f, smoothedShiftSemitone / 12.0f);
