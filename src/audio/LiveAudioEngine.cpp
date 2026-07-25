@@ -92,12 +92,7 @@ bool LiveAudioEngine::selectDevices(const juce::String& inputDeviceName, const j
     const auto preferredType = chooseBestDeviceType(deviceManager, inputDeviceName, outputDeviceName);
     if (preferredType.isNotEmpty())
     {
-        const auto err = deviceManager.setCurrentAudioDeviceType(preferredType, true);
-        if (err.isNotEmpty())
-        {
-            const juce::ScopedLock lock(stateLock);
-            lastError = err;
-        }
+        deviceManager.setCurrentAudioDeviceType(preferredType, true);
     }
 
     juce::AudioDeviceManager::AudioDeviceSetup setup;
