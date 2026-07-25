@@ -32,7 +32,7 @@ MainComponent::MainComponent()
         options.escapeKeyTriggersCloseButton = true;
         options.useNativeTitleBar = true;
         options.resizable = false;
-        options.runModal();
+        options.launchAsync();
 
         refreshDeviceLists();
         statusLabel.setText("Audio settings updated. " + engine.getAudioStatusLabel(),
@@ -67,7 +67,7 @@ MainComponent::MainComponent()
     addAndMakeVisible(keyValue);
 
     juce::String creatorText = "Tool do LANG VIET HOANG t";
-    creatorText += juce::String::charToString(static_cast<juce_wchar>(0x1EA1));
+    creatorText += juce::String::charToString(static_cast<juce::juce_wchar>(0x1EA1));
     creatorText += "o";
     creatorLabel.setText(creatorText, juce::dontSendNotification);
     creatorLabel.setJustificationType(juce::Justification::centred);
