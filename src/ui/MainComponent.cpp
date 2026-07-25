@@ -43,7 +43,7 @@ MainComponent::MainComponent()
     keyValue.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(keyValue);
 
-    creatorLabel.setText("Tool do LANG VIET HOANG tạo", juce::dontSendNotification);
+    creatorLabel.setText(juce::String::fromUTF8("Tool do LANG VIET HOANG t\xE1\xBA\xA1o"), juce::dontSendNotification);
     creatorLabel.setJustificationType(juce::Justification::centred);
     creatorLabel.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.72f));
     creatorLabel.setFont(juce::Font(12.0f, juce::Font::plain));
