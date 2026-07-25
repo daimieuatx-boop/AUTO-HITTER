@@ -29,6 +29,8 @@ void AutoTuneProcessor::prepare(double sampleRate, int maxBlockSize)
     globalTimeSeconds = 0.0;
     lastOnsetTime = 0.0f;
     lastRms = 0.0f;
+    lastStablePitchHz = 0.0f;
+    blocksWithoutPitch = 0;
 }
 
 void AutoTuneProcessor::reset()
@@ -41,6 +43,8 @@ void AutoTuneProcessor::reset()
     globalTimeSeconds = 0.0;
     lastOnsetTime = 0.0f;
     lastRms = 0.0f;
+    lastStablePitchHz = 0.0f;
+    blocksWithoutPitch = 0;
 }
 
 AnalysisSnapshot AutoTuneProcessor::process(juce::AudioBuffer<float>& monoBuffer, const EngineParameters& params)
@@ -62,11 +66,34 @@ AnalysisSnapshot AutoTuneProcessor::process(juce::AudioBuffer<float>& monoBuffer
     const float rms = std::sqrt(energy / std::max(1, numSamples));
     const float zcr = zeroCross / std::max(1, numSamples);
 
+    bool hasFreshPitch = false;
     if (const auto pitch = pitchDetector.detectPitchHz(mono, numSamples))
     {
-        snapshot.detectedPitchHz = *pitch;
-        keyDetector.pushPitch(*pitch);
-        snapshot = keyDetector.estimateKey(snapshot);
+        const float p = *pitch;
+        if (p > 65.0f && p < 1100.0f)
+        {
+            snapshot.detectedPitchHz = p;
+            lastStablePitchHz = p;
+            blocksWithoutPitch = 0;
+            hasFreshPitch = true;
+            keyDetector.pushPitch(p);
+            snapshot = keyDetector.estimateKey(snapshot);
+        }
+    }
+
+    if (!hasFreshPitch)
+    {
+        ++blocksWithoutPitch;
+        if (rms > 0.01f && lastStablePitchHz > 0.0f && blocksWithoutPitch < 28)
+        {
+            snapshot.detectedPitchHz = lastStablePitchHz;
+            keyDetector.pushPitch(lastStablePitchHz);
+            snapshot = keyDetector.estimateKey(snapshot);
+        }
+        else if (rms <= 0.008f)
+        {
+            snapshot.detectedPitchHz = 0.0f;
+        }
     }
 
     snapshot.profile = inferGenre(snapshot.detectedPitchHz, rms, zcr);

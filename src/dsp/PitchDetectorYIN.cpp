@@ -5,7 +5,7 @@
 
 namespace
 {
-constexpr float kYinThreshold = 0.12f;
+constexpr float kYinThreshold = 0.2f;
 }
 
 void PitchDetectorYIN::prepare(double sampleRate, int maxBlockSize)
@@ -58,9 +58,16 @@ std::optional<float> PitchDetectorYIN::detectPitchHz(const float* monoSamples, i
     }
 
     int bestTau = -1;
+    float bestTauValue = 1.0f;
     for (int tau = minTau; tau <= std::min(maxTau, half - 2); ++tau)
     {
         const float value = cmndf[static_cast<size_t>(tau)];
+        if (value < bestTauValue)
+        {
+            bestTauValue = value;
+            bestTau = tau;
+        }
+
         if (value < kYinThreshold)
         {
             bestTau = tau;
@@ -72,7 +79,7 @@ std::optional<float> PitchDetectorYIN::detectPitchHz(const float* monoSamples, i
         }
     }
 
-    if (bestTau <= 0)
+    if (bestTau <= 0 || bestTauValue > 0.35f)
     {
         return std::nullopt;
     }

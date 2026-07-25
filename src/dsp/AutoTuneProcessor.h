@@ -39,5 +39,7 @@ private:
     double globalTimeSeconds = 0.0;
     float lastOnsetTime = 0.0f;
     float lastRms = 0.0f;
+    float lastStablePitchHz = 0.0f;
+    int blocksWithoutPitch = 0;
 };
 

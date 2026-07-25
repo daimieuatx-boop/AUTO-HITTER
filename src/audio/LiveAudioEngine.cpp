@@ -1,6 +1,7 @@
 #include "LiveAudioEngine.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -191,13 +192,34 @@ void LiveAudioEngine::audioDeviceIOCallbackWithContext(const float* const* input
     auto* mono = monoBuffer.getWritePointer(0);
     const float micGain = params.micVolume.load();
 
-    if (numInputChannels <= 0 || inputChannelData[0] == nullptr)
+    const float* in0 = (numInputChannels > 0) ? inputChannelData[0] : nullptr;
+    const float* in1 = (numInputChannels > 1) ? inputChannelData[1] : nullptr;
+
+    if (in0 == nullptr && in1 == nullptr)
     {
         juce::FloatVectorOperations::clear(mono, numSamples);
     }
+    else if (in0 != nullptr && in1 != nullptr)
+    {
+        // Scarlett users may connect to either channel 1 or 2.
+        // Choose the hotter channel each block so tuning always engages.
+        float e0 = 0.0f;
+        float e1 = 0.0f;
+        for (int i = 0; i < numSamples; ++i)
+        {
+            e0 += std::abs(in0[i]);
+            e1 += std::abs(in1[i]);
+        }
+
+        const float* chosen = (e1 > e0 * 1.2f) ? in1 : in0;
+        for (int i = 0; i < numSamples; ++i)
+        {
+            mono[i] = chosen[i] * micGain;
+        }
+    }
     else
     {
-        auto* in = inputChannelData[0];
+        const float* in = (in0 != nullptr) ? in0 : in1;
         for (int i = 0; i < numSamples; ++i)
         {
             mono[i] = in[i] * micGain;

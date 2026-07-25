@@ -58,6 +58,7 @@ MainComponent::MainComponent()
                 return;
             }
             started = engine.start();
+            statusLabel.setText("Live started. If tone sounds dry, turn OFF Direct Monitor on Scarlett.", juce::dontSendNotification);
             startButton.setButtonText("STOP");
             startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(255, 74, 74));
         }
@@ -65,6 +66,7 @@ MainComponent::MainComponent()
         {
             engine.stop();
             started = false;
+            statusLabel.setText("Engine stopped. Press START to process mic with autotune.", juce::dontSendNotification);
             startButton.setButtonText("START");
             startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(0, 142, 255));
         }
@@ -232,6 +234,11 @@ void MainComponent::resized()
 
 void MainComponent::timerCallback()
 {
+    if (!started)
+    {
+        return;
+    }
+
     auto snapshot = engine.getLatestAnalysis();
 
     keyValue.setText(engine.getDetectedKeyLabel(), juce::dontSendNotification);
