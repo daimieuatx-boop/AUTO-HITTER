@@ -26,21 +26,40 @@ float clamp01(const float x)
     return juce::jlimit(0.0f, 1.0f, x);
 }
 
-float sliderToWet(const float user01)
+juce::String chooseBestDeviceType(juce::AudioDeviceManager& manager,
+                                  const juce::String& inputDeviceName,
+                                  const juce::String& outputDeviceName)
 {
-    const float u = clamp01(user01);
-    if (u < 0.5f)
+    juce::String fallbackType;
+    for (auto* type : manager.getAvailableDeviceTypes())
     {
-        return 0.5f * std::pow(u * 2.0f, 1.5f);
-    }
-    return 0.5f + 0.5f * std::pow((u - 0.5f) * 2.0f, 0.75f);
-}
+        if (type == nullptr)
+        {
+            continue;
+        }
 
-float applyAdaptiveScaleKeepingExtremes(const float userWet, const float scale)
-{
-    const float u = clamp01(userWet);
-    const float centerWeight = 1.0f - std::abs(u - 0.5f) * 2.0f; // 0 at edges, 1 at center
-    return clamp01(u * (1.0f + (scale - 1.0f) * centerWeight));
+        type->scanForDevices();
+        const auto ins = type->getDeviceNames(true);
+        const auto outs = type->getDeviceNames(false);
+        const bool hasIn = ins.contains(inputDeviceName);
+        const bool hasOut = outs.contains(outputDeviceName);
+
+        if (!hasIn || !hasOut)
+        {
+            continue;
+        }
+
+        if (fallbackType.isEmpty())
+        {
+            fallbackType = type->getTypeName();
+        }
+
+        if (type->getTypeName().containsIgnoreCase("asio"))
+        {
+            return type->getTypeName();
+        }
+    }
+    return fallbackType;
 }
 } // namespace
 
@@ -70,13 +89,24 @@ juce::StringArray LiveAudioEngine::getOutputDevices() const
 
 bool LiveAudioEngine::selectDevices(const juce::String& inputDeviceName, const juce::String& outputDeviceName)
 {
+    const auto preferredType = chooseBestDeviceType(deviceManager, inputDeviceName, outputDeviceName);
+    if (preferredType.isNotEmpty())
+    {
+        const auto err = deviceManager.setCurrentAudioDeviceType(preferredType, true);
+        if (err.isNotEmpty())
+        {
+            const juce::ScopedLock lock(stateLock);
+            lastError = err;
+        }
+    }
+
     juce::AudioDeviceManager::AudioDeviceSetup setup;
     deviceManager.getAudioDeviceSetup(setup);
 
     setup.inputDeviceName = inputDeviceName;
     setup.outputDeviceName = outputDeviceName;
     setup.sampleRate = 48000.0;
-    setup.bufferSize = 64;
+    setup.bufferSize = preferredType.containsIgnoreCase("asio") ? 32 : 64;
 
     setup.useDefaultInputChannels = false;
     setup.useDefaultOutputChannels = false;
@@ -256,67 +286,42 @@ void LiveAudioEngine::audioDeviceIOCallbackWithContext(const float* const* input
 
     harmony.process(stereoBuffer, params.harmonyMode.load(), snapshot.keyRoot, snapshot.keyMinor);
 
-    float warmAmount = 0.78f;
-    float airAmount = 0.44f;
-    float reverbScale = 1.0f;
-    float delayScale = 1.0f;
+    float warmAmount = 0.8f;
+    float airAmount = 0.42f;
 
     switch (snapshot.profile)
     {
         case GenreProfile::rapTrap:
             warmAmount = 0.84f;
             airAmount = 0.38f;
-            reverbScale = 0.86f;
-            delayScale = 1.18f;
             break;
         case GenreProfile::pop:
             warmAmount = 0.8f;
             airAmount = 0.48f;
-            reverbScale = 1.08f;
-            delayScale = 1.05f;
             break;
         case GenreProfile::ballad:
             warmAmount = 0.76f;
             airAmount = 0.4f;
-            reverbScale = 1.16f;
-            delayScale = 1.02f;
             break;
         case GenreProfile::hyperpop:
             warmAmount = 0.86f;
             airAmount = 0.58f;
-            reverbScale = 1.04f;
-            delayScale = 1.24f;
             break;
         case GenreProfile::edm:
             warmAmount = 0.82f;
             airAmount = 0.52f;
-            reverbScale = 1.08f;
-            delayScale = 1.22f;
             break;
         case GenreProfile::unknown:
             // Publicly discussed Hoa Vinh-style live tone tends to be tuned + warm + airy
             // with moderate ambience, so this is used as the adaptive baseline.
             warmAmount = 0.84f;
             airAmount = 0.43f;
-            reverbScale = 1.1f;
-            delayScale = 1.1f;
             break;
     }
 
     if (snapshot.section == VocalSection::hook)
     {
-        reverbScale += 0.1f;
-        delayScale += 0.08f;
         airAmount += 0.03f;
-    }
-
-    if (snapshot.detectedBpm > 135.0f)
-    {
-        delayScale += 0.05f;
-    }
-    else if (snapshot.detectedBpm > 1.0f && snapshot.detectedBpm < 95.0f)
-    {
-        reverbScale += 0.04f;
     }
 
     warmAmount = juce::jlimit(0.58f, 0.94f, warmAmount);
@@ -331,10 +336,8 @@ void LiveAudioEngine::audioDeviceIOCallbackWithContext(const float* const* input
         air.process(stereoBuffer, airAmount);
     }
 
-    const float userReverb = sliderToWet(params.reverbAmount.load() / 100.0f);
-    const float userDelay = sliderToWet(params.delayAmount.load() / 100.0f);
-    const float reverbValue = applyAdaptiveScaleKeepingExtremes(userReverb, reverbScale);
-    const float delayValue = applyAdaptiveScaleKeepingExtremes(userDelay, delayScale);
+    const float reverbValue = clamp01(params.reverbAmount.load() / 100.0f);
+    const float delayValue = clamp01(params.delayAmount.load() / 100.0f);
 
     juce::dsp::Reverb::Parameters reverbParams;
     reverbParams.roomSize = 0.25f + 0.65f * reverbValue;

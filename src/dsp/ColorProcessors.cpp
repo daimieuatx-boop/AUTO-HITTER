@@ -139,10 +139,10 @@ void DelayProcessor::process(juce::AudioBuffer<float>& buffer, float amount01, f
 
     const float bpm = (bpmHint > 1.0f) ? bpmHint : 120.0f;
     const float beatSamples = static_cast<float>((60.0 / bpm) * sampleRate);
-    const float leftTime = beatSamples * 0.25f;
-    const float rightTime = beatSamples * 0.375f;
-    const float feedback = 0.18f + amount * 0.63f;
-    const float wetGain = 0.10f + amount * 0.75f;
+    const float leftTime = beatSamples * 0.125f;
+    const float rightTime = beatSamples * 0.1875f;
+    const float feedback = 0.12f + amount * 0.55f;
+    const float wetGain = 0.06f + amount * 0.45f;
 
     auto* left = buffer.getWritePointer(0);
     auto* right = buffer.getWritePointer(1);

@@ -109,3 +109,4 @@ docs/
 - Nhấn `START` và đảm bảo nút chuyển thành `STOP`.
 - Trên Focusrite Scarlett, tắt **Direct Monitor** để tránh nghe giọng khô bypass.
 - Nếu mic cắm Input 2, app đã tự ưu tiên channel có tín hiệu mạnh hơn (1 hoặc 2).
+- App ưu tiên driver **ASIO** khi chọn thiết bị để giảm độ trễ monitor.

@@ -82,7 +82,7 @@ MainComponent::MainComponent()
     tuneLabel.setText("Tune Strength", juce::dontSendNotification);
     tuneLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(tuneLabel);
-    styleKnob(tuneSlider, 0.0, 100.0, 96.0);
+    styleKnob(tuneSlider, 0.0, 100.0, 98.0);
     addAndMakeVisible(tuneSlider);
 
     warmToggle.setButtonText("Warm");
@@ -105,13 +105,13 @@ MainComponent::MainComponent()
     reverbLabel.setText("Reverb", juce::dontSendNotification);
     reverbLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(reverbLabel);
-    styleKnob(reverbSlider, 0.0, 100.0, 36.0);
+    styleKnob(reverbSlider, 0.0, 100.0, 32.0);
     addAndMakeVisible(reverbSlider);
 
     delayLabel.setText("Delay", juce::dontSendNotification);
     delayLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(delayLabel);
-    styleKnob(delaySlider, 0.0, 100.0, 28.0);
+    styleKnob(delaySlider, 0.0, 100.0, 22.0);
     addAndMakeVisible(delaySlider);
 
     monitorToggle.setButtonText("Monitor");
