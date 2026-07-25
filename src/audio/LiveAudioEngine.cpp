@@ -70,6 +70,8 @@ LiveAudioEngine::LiveAudioEngine()
     {
         lastError = initError;
     }
+
+    currentDeviceType = deviceManager.getCurrentAudioDeviceType();
 }
 
 LiveAudioEngine::~LiveAudioEngine()
@@ -114,6 +116,10 @@ bool LiveAudioEngine::selectDevices(const juce::String& inputDeviceName, const j
 
     const auto err = deviceManager.setAudioDeviceSetup(setup, true);
     const bool ok = err.isEmpty();
+    {
+        const juce::ScopedLock lock(stateLock);
+        currentDeviceType = deviceManager.getCurrentAudioDeviceType();
+    }
     if (!ok)
     {
         const juce::ScopedLock lock(stateLock);
@@ -170,6 +176,20 @@ juce::String LiveAudioEngine::getLastError() const
     return lastError;
 }
 
+juce::String LiveAudioEngine::getAudioStatusLabel() const
+{
+    const juce::ScopedLock lock(stateLock);
+    const auto backend = currentDeviceType.isNotEmpty() ? currentDeviceType : "Unknown";
+    return "Backend: " + backend
+        + " | SR: " + juce::String(currentSampleRate, 0)
+        + " | Buffer: " + juce::String(currentBufferSize);
+}
+
+juce::AudioDeviceManager& LiveAudioEngine::deviceManagerRef() noexcept
+{
+    return deviceManager;
+}
+
 void LiveAudioEngine::audioDeviceAboutToStart(juce::AudioIODevice* device)
 {
     if (device == nullptr)
@@ -179,6 +199,11 @@ void LiveAudioEngine::audioDeviceAboutToStart(juce::AudioIODevice* device)
 
     currentSampleRate = std::max(32000.0, device->getCurrentSampleRate());
     const auto block = std::max(32, device->getCurrentBufferSizeSamples());
+    {
+        const juce::ScopedLock lock(stateLock);
+        currentBufferSize = block;
+        currentDeviceType = deviceManager.getCurrentAudioDeviceType();
+    }
 
     monoBuffer.setSize(1, block, false, true, true);
     stereoBuffer.setSize(2, block, false, true, true);

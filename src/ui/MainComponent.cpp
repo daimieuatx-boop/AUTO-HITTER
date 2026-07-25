@@ -1,6 +1,7 @@
 #include "MainComponent.h"
 
 #include <array>
+#include <juce_audio_utils/juce_audio_utils.h>
 
 namespace
 {
@@ -16,6 +17,28 @@ void styleKnob(juce::Slider& slider, const double min, const double max, const d
 MainComponent::MainComponent()
 {
     setOpaque(true);
+
+    settingsButton.setButtonText("SETTINGS");
+    settingsButton.onClick = [this]
+    {
+        auto* selector = new juce::AudioDeviceSelectorComponent(engine.deviceManagerRef(),
+                                                                 1, 2, 1, 2,
+                                                                 true, true, true, false);
+        juce::DialogWindow::LaunchOptions options;
+        options.content.setOwned(selector);
+        options.dialogTitle = "Audio Settings";
+        options.dialogBackgroundColour = juce::Colour::fromRGB(25, 27, 38);
+        options.componentToCentreAround = this;
+        options.escapeKeyTriggersCloseButton = true;
+        options.useNativeTitleBar = true;
+        options.resizable = false;
+        options.runModal();
+
+        refreshDeviceLists();
+        statusLabel.setText("Audio settings updated. " + engine.getAudioStatusLabel(),
+                            juce::dontSendNotification);
+    };
+    addAndMakeVisible(settingsButton);
 
     titleLabel.setText("AUTO TUNE LIVE", juce::dontSendNotification);
     titleLabel.setFont(juce::Font(24.0f, juce::Font::bold));
@@ -43,7 +66,10 @@ MainComponent::MainComponent()
     keyValue.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(keyValue);
 
-    creatorLabel.setText(juce::String::fromUTF8("Tool do LANG VIET HOANG t\xE1\xBA\xA1o"), juce::dontSendNotification);
+    juce::String creatorText = "Tool do LANG VIET HOANG t";
+    creatorText += juce::String::charToString(static_cast<juce_wchar>(0x1EA1));
+    creatorText += "o";
+    creatorLabel.setText(creatorText, juce::dontSendNotification);
     creatorLabel.setJustificationType(juce::Justification::centred);
     creatorLabel.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.72f));
     creatorLabel.setFont(juce::Font(12.0f, juce::Font::plain));
@@ -64,7 +90,9 @@ MainComponent::MainComponent()
                 return;
             }
             started = engine.start();
-            statusLabel.setText("Live started. If tone sounds dry, turn OFF Direct Monitor on Scarlett.", juce::dontSendNotification);
+            statusLabel.setText("Live started. " + engine.getAudioStatusLabel()
+                                + " | If tone sounds dry, turn OFF Direct Monitor on Scarlett.",
+                                juce::dontSendNotification);
             startButton.setButtonText("STOP");
             startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(255, 74, 74));
         }
@@ -72,7 +100,9 @@ MainComponent::MainComponent()
         {
             engine.stop();
             started = false;
-            statusLabel.setText("Engine stopped. Press START to process mic with autotune.", juce::dontSendNotification);
+            statusLabel.setText("Engine stopped. Press START to process mic with autotune. "
+                                + engine.getAudioStatusLabel(),
+                                juce::dontSendNotification);
             startButton.setButtonText("START");
             startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(0, 142, 255));
         }
@@ -182,7 +212,9 @@ void MainComponent::paint(juce::Graphics& g)
 void MainComponent::resized()
 {
     auto area = getLocalBounds().reduced(24);
-    titleLabel.setBounds(area.removeFromTop(34));
+    auto topRow = area.removeFromTop(34);
+    settingsButton.setBounds(topRow.removeFromRight(120).reduced(0, 1));
+    titleLabel.setBounds(topRow);
     area.removeFromTop(8);
 
     const auto rowHeight = 28;
@@ -243,6 +275,8 @@ void MainComponent::timerCallback()
 {
     if (!started)
     {
+        statusLabel.setText("Ready. Select devices and press START. " + engine.getAudioStatusLabel(),
+                            juce::dontSendNotification);
         return;
     }
 
@@ -252,7 +286,8 @@ void MainComponent::timerCallback()
 
     const auto bpmText = snapshot.detectedBpm > 0.0f ? juce::String(snapshot.detectedBpm, 1) : " -- ";
     const auto pitchText = snapshot.detectedPitchHz > 0.0f ? juce::String(snapshot.detectedPitchHz, 1) + " Hz" : " -- ";
-    statusLabel.setText("Profile: " + profileToText(snapshot.profile)
+    statusLabel.setText(engine.getAudioStatusLabel()
+                        + " | Profile: " + profileToText(snapshot.profile)
                         + " | Section: " + sectionToText(snapshot.section)
                         + " | BPM: " + bpmText
                         + " | Pitch: " + pitchText,

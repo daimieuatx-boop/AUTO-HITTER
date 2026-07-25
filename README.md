@@ -59,6 +59,7 @@ Auto-Tune-LIVE-Setup.exe
 - Mic / Music / Master volume
 
 Không hiển thị tham số kỹ thuật phức tạp như retune speed, humanize, buffer size, sample rate...
+Nút `SETTINGS` mở panel audio để chọn backend/driver và buffer khi cần giảm latency sâu.
 
 ## Profile âm thanh "Hoa Vinh-style Live" (adaptive)
 

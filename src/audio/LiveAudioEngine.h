@@ -26,6 +26,8 @@ public:
     AnalysisSnapshot getLatestAnalysis() const;
     juce::String getDetectedKeyLabel() const;
     juce::String getLastError() const;
+    juce::String getAudioStatusLabel() const;
+    juce::AudioDeviceManager& deviceManagerRef() noexcept;
 
 private:
     void audioDeviceAboutToStart(juce::AudioIODevice* device) override;
@@ -53,7 +55,9 @@ private:
     mutable juce::CriticalSection stateLock;
     AnalysisSnapshot latestAnalysis;
     juce::String lastError;
+    juce::String currentDeviceType;
     bool running = false;
     double currentSampleRate = 48000.0;
+    int currentBufferSize = 64;
 };
 
