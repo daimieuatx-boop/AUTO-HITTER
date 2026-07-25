@@ -43,12 +43,12 @@ struct AnalysisSnapshot
 
 struct EngineParameters
 {
-    std::atomic<float> tuneStrength { 90.0f }; // 0..100
-    std::atomic<bool> warmEnabled { false };
-    std::atomic<bool> airEnabled { false };
+    std::atomic<float> tuneStrength { 92.0f }; // 0..100
+    std::atomic<bool> warmEnabled { true };
+    std::atomic<bool> airEnabled { true };
     std::atomic<HarmonyMode> harmonyMode { HarmonyMode::off };
-    std::atomic<float> reverbAmount { 22.0f }; // 0..100
-    std::atomic<float> delayAmount { 15.0f }; // 0..100
+    std::atomic<float> reverbAmount { 26.0f }; // 0..100
+    std::atomic<float> delayAmount { 20.0f }; // 0..100
     std::atomic<bool> monitorEnabled { true };
     std::atomic<float> micVolume { 1.0f }; // 0..1.2
     std::atomic<float> musicVolume { 0.8f }; // reserved for future backing track input

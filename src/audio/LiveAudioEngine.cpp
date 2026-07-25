@@ -19,6 +19,11 @@ juce::StringArray collectDevices(bool wantsInput)
     names.removeDuplicates(false);
     return names;
 }
+
+float clamp01(const float x)
+{
+    return juce::jlimit(0.0f, 1.0f, x);
+}
 } // namespace
 
 LiveAudioEngine::LiveAudioEngine()
@@ -212,17 +217,83 @@ void LiveAudioEngine::audioDeviceIOCallbackWithContext(const float* const* input
 
     harmony.process(stereoBuffer, params.harmonyMode.load(), snapshot.keyRoot, snapshot.keyMinor);
 
+    float warmAmount = 0.7f;
+    float airAmount = 0.52f;
+    float reverbBias = 0.0f;
+    float delayBias = 0.0f;
+
+    switch (snapshot.profile)
+    {
+        case GenreProfile::rapTrap:
+            warmAmount = 0.76f;
+            airAmount = 0.42f;
+            reverbBias = -0.08f;
+            delayBias = 0.07f;
+            break;
+        case GenreProfile::pop:
+            warmAmount = 0.72f;
+            airAmount = 0.56f;
+            reverbBias = 0.06f;
+            delayBias = 0.03f;
+            break;
+        case GenreProfile::ballad:
+            warmAmount = 0.66f;
+            airAmount = 0.46f;
+            reverbBias = 0.12f;
+            delayBias = 0.02f;
+            break;
+        case GenreProfile::hyperpop:
+            warmAmount = 0.78f;
+            airAmount = 0.68f;
+            reverbBias = 0.03f;
+            delayBias = 0.10f;
+            break;
+        case GenreProfile::edm:
+            warmAmount = 0.7f;
+            airAmount = 0.62f;
+            reverbBias = 0.05f;
+            delayBias = 0.11f;
+            break;
+        case GenreProfile::unknown:
+            // Publicly discussed Hoa Vinh-style live tone tends to be tuned + warm + airy
+            // with moderate ambience, so this is used as the adaptive baseline.
+            warmAmount = 0.73f;
+            airAmount = 0.53f;
+            reverbBias = 0.08f;
+            delayBias = 0.04f;
+            break;
+    }
+
+    if (snapshot.section == VocalSection::hook)
+    {
+        reverbBias += 0.05f;
+        delayBias += 0.03f;
+        airAmount += 0.05f;
+    }
+
+    if (snapshot.detectedBpm > 135.0f)
+    {
+        delayBias += 0.02f;
+    }
+    else if (snapshot.detectedBpm > 1.0f && snapshot.detectedBpm < 95.0f)
+    {
+        reverbBias += 0.03f;
+    }
+
+    warmAmount = juce::jlimit(0.45f, 0.9f, warmAmount);
+    airAmount = juce::jlimit(0.3f, 0.82f, airAmount);
+
     if (params.warmEnabled.load())
     {
-        warm.process(stereoBuffer, 0.75f);
+        warm.process(stereoBuffer, warmAmount);
     }
     if (params.airEnabled.load())
     {
-        air.process(stereoBuffer, 0.7f);
+        air.process(stereoBuffer, airAmount);
     }
 
     juce::dsp::Reverb::Parameters reverbParams;
-    const float reverbValue = juce::jlimit(0.0f, 1.0f, params.reverbAmount.load() / 100.0f);
+    const float reverbValue = clamp01(params.reverbAmount.load() / 100.0f + reverbBias);
     reverbParams.roomSize = 0.25f + 0.65f * reverbValue;
     reverbParams.damping = 0.35f;
     reverbParams.wetLevel = reverbValue * 0.4f;
@@ -232,7 +303,7 @@ void LiveAudioEngine::audioDeviceIOCallbackWithContext(const float* const* input
 
     juce::dsp::AudioBlock<float> block(stereoBuffer);
     reverb.process(juce::dsp::ProcessContextReplacing<float>(block));
-    delay.process(stereoBuffer, params.delayAmount.load() / 100.0f, snapshot.detectedBpm);
+    delay.process(stereoBuffer, clamp01(params.delayAmount.load() / 100.0f + delayBias), snapshot.detectedBpm);
 
     if (!params.monitorEnabled.load())
     {

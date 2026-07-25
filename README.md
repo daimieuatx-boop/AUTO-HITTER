@@ -60,6 +60,17 @@ Auto-Tune-LIVE-Setup.exe
 
 Không hiển thị tham số kỹ thuật phức tạp như retune speed, humanize, buffer size, sample rate...
 
+## Profile âm thanh "Hoa Vinh-style Live" (adaptive)
+
+Dựa trên các nguồn công khai về việc dùng auto-tune khi livestream và thói quen setup live vocal phổ biến:
+
+- Tune strength mặc định cao (92)
+- Pitch correction bám nốt nhanh hơn ở hook/điệp khúc
+- Warm/Air bật sẵn ở mức vừa để vocal dày và sáng
+- Reverb/Delay tự bias theo profile (rap/pop/ballad/hyperpop/edm) và BPM/section
+
+Các tham số kỹ thuật chi tiết vẫn bị ẩn khỏi UI; engine tự xử lý realtime.
+
 ## Tối ưu Focusrite Scarlett 2i2 Gen 2
 
 Engine cố định setup realtime mặc định:

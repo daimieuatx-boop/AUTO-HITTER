@@ -43,7 +43,7 @@ MainComponent::MainComponent()
     keyValue.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(keyValue);
 
-    startButton.setButtonText("🎤 START");
+    startButton.setButtonText("START");
     startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(0, 142, 255));
     startButton.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
     startButton.onClick = [this]
@@ -58,14 +58,14 @@ MainComponent::MainComponent()
                 return;
             }
             started = engine.start();
-            startButton.setButtonText("⏹ STOP");
+            startButton.setButtonText("STOP");
             startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(255, 74, 74));
         }
         else
         {
             engine.stop();
             started = false;
-            startButton.setButtonText("🎤 START");
+            startButton.setButtonText("START");
             startButton.setColour(juce::TextButton::buttonColourId, juce::Colour::fromRGB(0, 142, 255));
         }
     };
@@ -74,18 +74,18 @@ MainComponent::MainComponent()
     tuneLabel.setText("Tune Strength", juce::dontSendNotification);
     tuneLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(tuneLabel);
-    styleKnob(tuneSlider, 0.0, 100.0, 90.0);
+    styleKnob(tuneSlider, 0.0, 100.0, 92.0);
     addAndMakeVisible(tuneSlider);
 
-    warmToggle.setButtonText("🔥 Warm");
+    warmToggle.setButtonText("Warm");
     warmToggle.setClickingTogglesState(true);
     addAndMakeVisible(warmToggle);
 
-    airToggle.setButtonText("✨ Air");
+    airToggle.setButtonText("Air");
     airToggle.setClickingTogglesState(true);
     addAndMakeVisible(airToggle);
 
-    harmonyLabel.setText("🎵 Harmony", juce::dontSendNotification);
+    harmonyLabel.setText("Harmony", juce::dontSendNotification);
     harmonyLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(harmonyLabel);
     harmonyBox.addItem("OFF", 1);
@@ -94,19 +94,19 @@ MainComponent::MainComponent()
     harmonyBox.setSelectedId(1, juce::dontSendNotification);
     addAndMakeVisible(harmonyBox);
 
-    reverbLabel.setText("🎙 Reverb", juce::dontSendNotification);
+    reverbLabel.setText("Reverb", juce::dontSendNotification);
     reverbLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(reverbLabel);
-    styleKnob(reverbSlider, 0.0, 100.0, 22.0);
+    styleKnob(reverbSlider, 0.0, 100.0, 26.0);
     addAndMakeVisible(reverbSlider);
 
-    delayLabel.setText("🎵 Delay", juce::dontSendNotification);
+    delayLabel.setText("Delay", juce::dontSendNotification);
     delayLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(delayLabel);
-    styleKnob(delaySlider, 0.0, 100.0, 15.0);
+    styleKnob(delaySlider, 0.0, 100.0, 20.0);
     addAndMakeVisible(delaySlider);
 
-    monitorToggle.setButtonText("🎧 Monitor");
+    monitorToggle.setButtonText("Monitor");
     monitorToggle.setClickingTogglesState(true);
     monitorToggle.setToggleState(true, juce::dontSendNotification);
     addAndMakeVisible(monitorToggle);
@@ -132,6 +132,18 @@ MainComponent::MainComponent()
     statusLabel.setText("Ready. Select devices and press START.", juce::dontSendNotification);
     statusLabel.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.85f));
     addAndMakeVisible(statusLabel);
+
+    auto& p = engine.parameters();
+    warmToggle.setToggleState(p.warmEnabled.load(), juce::dontSendNotification);
+    airToggle.setToggleState(p.airEnabled.load(), juce::dontSendNotification);
+    monitorToggle.setToggleState(p.monitorEnabled.load(), juce::dontSendNotification);
+
+    tuneSlider.setValue(p.tuneStrength.load(), juce::dontSendNotification);
+    reverbSlider.setValue(p.reverbAmount.load(), juce::dontSendNotification);
+    delaySlider.setValue(p.delayAmount.load(), juce::dontSendNotification);
+    micVolumeSlider.setValue(p.micVolume.load() * 100.0f, juce::dontSendNotification);
+    musicVolumeSlider.setValue(p.musicVolume.load() * 100.0f, juce::dontSendNotification);
+    masterVolumeSlider.setValue(p.masterVolume.load() * 100.0f, juce::dontSendNotification);
 
     refreshDeviceLists();
     bindUiToEngine();
